@@ -62,13 +62,23 @@ No scanner is perfect. If Facepalm flags something that isn't a secret:
 ## Performance
 
 ### Is it slow?
-Facepalm is designed for speed. It uses:
-- **Parallel processing**: Scans files using all available CPU cores.
+The `End-to-End Scan vs Gitleaks` benchmark (see [CONTRIBUTING](https://github.com/nikolas-charalambidis/facepalm-maven-plugin/blob/master/CONTRIBUTING.md#end-to-end-scan)) measured a full scan by the CLI built from `master` on 2026-11-30, with default options, on a GitHub-hosted `ubuntu-26.04` runner (4 cores of an AMD EPYC 9V74, 16 GiB RAM) and Java 17. The corpus is [spring-framework](https://github.com/spring-projects/spring-framework) `v7.0.0` without `.git`, plus generated files: 31,179 files, 106 MB.
+
+| Scan | Wall time | Files/s | MB/s | Peak RSS |
+|---|---|---|---|---|
+| Facepalm CLI, with JVM startup | 13.45 s | 2,318 | 7.9 | 752 MB |
+| Facepalm CLI, scan only | 12.61 s | 2,469 | 8.3 | - |
+| Gitleaks 8.30.1 `dir` | 3.90 s | 8,000 | 27.2 | 106 MB |
+
+JVM startup costs less than 1 s; most of the time is the scan itself. Facepalm scores every regex match with its evaluators (entropy, location, context and more), which costs more CPU than matching alone. The `Benchmarks` workflow repeats the measurement weekly and on each release; its job summary has the latest numbers.
+
+What keeps the scan short:
+- **Parallel processing**: Scans files using all available CPU cores (`threads`), so more cores help.
 - **Fast filtering**: Quickly skips binary files, large files (>5MB), and excluded directories.
 - **Sisu Indexing**: Fast dependency injection and component discovery.
 
 ### Memory usage
-Facepalm reads files into memory to perform regex matching. To prevent Out-Of-Memory (OOM) errors, it has a default `maxFileSizeBytes` limit (5MB). Large log files or datasets are automatically skipped.
+Facepalm reads files into memory to perform regex matching. To prevent Out-Of-Memory (OOM) errors, it has a default `maxFileSizeBytes` limit (5MB). Large log files or datasets are automatically skipped. In the benchmark above, the CLI peaked at 752 MB of resident memory with the JVM's default heap limit (a quarter of the RAM).
 
 ---
 
@@ -95,7 +105,7 @@ No. Facepalm currently only scans the **working directory**. It's designed as a 
 
 - **Scanning Git history.** Gitleaks can scan past commits; Facepalm scans only the working directory (see [Does it scan my Git history?](#does-it-scan-my-git-history)).
 - **Broader rule set.** Gitleaks ships a large, community-maintained set of detection rules.
-- **No JVM startup.** Gitleaks is a single Go binary, which keeps pre-commit hooks fast.
+- **Faster scans, less memory.** Gitleaks is a single Go binary. In the [benchmark](#is-it-slow), JVM startup cost Facepalm less than 1 s, but Gitleaks scanned the same 106 MB about 3.4 times faster (3.9 s against 13.5 s) with about a seventh of the memory.
 - **Non-Maven or polyglot repositories.** Gitleaks works on any repository, regardless of build tool.
 - **Ecosystem.** Gitleaks offers a GitHub Action, [pre-commit](https://pre-commit.com/) framework integration, SARIF output, and baselines to ignore findings already known.
 

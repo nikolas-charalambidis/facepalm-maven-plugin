@@ -171,7 +171,24 @@ They do **not** fail when a change is slower or allocates more. The workflow is 
 ### When they run
 
 - Locally, on demand: `mvn -P bench verify -DskipTests`, or a subset with `-Dbench.include=<regex>`, for example `-Dbench.include=ScannerEngineBenchmark`.
-- The `Benchmarks` workflow (`.github/workflows/bench.yaml`): weekly on Monday, on manual dispatch, and on pull requests labelled `performance` (when the label is added and on every later push). It uploads `jmh-result.json` as the `jmh-result` artifact. For a performance change, compare that artifact with the one from the latest weekly run on `master`.
+- The `Benchmarks` workflow (`.github/workflows/bench.yaml`): weekly on Monday, on manual dispatch, on each release tag (started by the release workflow), and on pull requests labelled `performance` (when the label is added and on every later push). It uploads `jmh-result.json` as the `jmh-result` artifact. For a performance change, compare that artifact with the one from the latest weekly run on `master`.
+
+### End-to-end scan
+
+The `End-to-End Scan vs Gitleaks` job of the same workflow measures what a user waits for: a full scan by the `cli` jar, JVM startup included, next to [Gitleaks](https://github.com/gitleaks/gitleaks) on the same files. It runs weekly, on each release tag and on manual dispatch, not on pull requests: dispatch it on your branch (`gh workflow run bench.yaml --ref <branch>`) to measure a change.
+
+- **Corpus:** `.github/scripts/bench-e2e.py prepare` clones a pinned tag of [spring-framework](https://github.com/spring-projects/spring-framework) (the commit is checked) without `.git`, and generates files from a fixed seed: 20,000 small source files, 4 files of 4 MB (below the 5 MB size limit, so both scanners read them), and 4 minified files with 64 KB lines. The workflow caches the corpus under the hash of the script.
+- **Measurements:** `bench-e2e.py run` times both scanners with [hyperfine](https://github.com/sharkdp/hyperfine) (2 warmup runs, 10 measured runs, default options of both, exit code `0` on findings), measures peak RSS with GNU time, and reads the CLI's own scan duration from `facepalm-statistics.json`: the scan-only time, without JVM startup. Gitleaks is a pinned release, checked against its SHA-256.
+- **Results:** a table in the job summary, and `results.md`, `results.json` and the raw `hyperfine.json` in the `e2e-result` artifact. The numbers depend on the runner; compare runs on the same runner type only.
+
+Locally, with `hyperfine`, GNU time and Gitleaks installed (Linux):
+
+```bash
+mvn -B package -DskipTests
+python3 .github/scripts/bench-e2e.py prepare /tmp/facepalm-corpus
+python3 .github/scripts/bench-e2e.py run --jar target/facepalm-maven-plugin-0.0.0-SNAPSHOT-cli.jar \
+  --gitleaks "$(command -v gitleaks)" --corpus /tmp/facepalm-corpus --out target/bench-e2e
+```
 
 ## Code style
 

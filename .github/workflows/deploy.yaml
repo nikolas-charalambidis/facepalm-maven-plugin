@@ -43,6 +43,8 @@ jobs:
       attestations: write # Store the attestation on GitHub
     runs-on: ubuntu-26.04
     timeout-minutes: 30 # Normally 1-3 min; more than usual because Maven Central validation of the upload can take a while
+    outputs:
+      version: ${{ steps.release_version.outputs.version }}
     steps:
       # Secrets never coexist with test execution: tests run first without any credentials, GPG key or persisted
       # git token; the signing key and Central credentials are installed only afterwards, and the deploy skips tests.
@@ -396,3 +398,20 @@ jobs:
           **Merge only after the $VERSION deployment is published in the [Maven Central Portal](https://central.sonatype.com/publishing/deployments)**, so the documentation never points to an unpublished version and the CI build can resolve the self-scan plugin. Check: https://repo1.maven.org/maven2/dev/nichar/facepalm-maven-plugin/$VERSION/
           EOF2
           )"
+
+  # Benchmarks of the released commit (#246), in their own workflow run so that a benchmark failure never marks the
+  # release as failed. Events caused by GITHUB_TOKEN, such as the tag push above, start no workflow; a
+  # workflow_dispatch is the exception.
+  benchmark:
+    name: Start Release Benchmarks
+    needs: release
+    permissions:
+      actions: write # Dispatch bench.yaml
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch Benchmarks on the Release Tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: gh workflow run bench.yaml --repo "$GITHUB_REPOSITORY" --ref "v$VERSION"
