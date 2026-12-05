@@ -10,6 +10,7 @@ import dev.nichar.facepalm.config.EvaluatorConfig;
 import dev.nichar.facepalm.config.PatternConfig;
 import dev.nichar.facepalm.config.PostProcessorConfig;
 import dev.nichar.facepalm.config.ScoringConfig;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -47,4 +48,17 @@ public class FacepalmConfig {
      * Definitions for regex-based secret detection.
      */
     private PatternConfig patterns = new PatternConfig();
+
+    /** Selected finding report formats; JSON preserves the historical default. */
+    private Set<String> formats = Set.of("json");
+
+    /** Preserves the configuration constructor used before report selection was added. */
+    public FacepalmConfig(final EngineConfig engine,
+                          final ScoringConfig scoring,
+                          final EvaluatorConfig evaluators,
+                          final PostProcessorConfig postProcessing,
+                          final PatternConfig patterns) {
+        this(engine, scoring, evaluators, postProcessing, patterns, Set.of("json"));
+    }
+
 }

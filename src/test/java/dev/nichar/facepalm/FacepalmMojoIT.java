@@ -46,6 +46,52 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 class FacepalmMojoIT {
 
     @MavenTest
+    @MavenProjectSources(sources = "dev/nichar/facepalm/FacepalmMojoIT/report_formats_project")
+    @MavenGoal("verify")
+    @SystemProperty(value = "formats", content = "sarif")
+    void pom_configured_report_formats(final MavenExecutionResult result) {
+        assertThat(result).isSuccessful();
+        final var output = result.getMavenProjectResult().getTargetProjectDirectory().resolve("target");
+        Assertions.assertThat(output.resolve("facepalm-findings.json")).exists();
+        Assertions.assertThat(output.resolve("facepalm-report.html")).exists();
+        Assertions.assertThat(output.resolve("facepalm-report.sarif")).exists();
+    }
+
+    @MavenTest
+    @MavenProjectSources(sources = "dev/nichar/facepalm/FacepalmMojoIT/clean_project")
+    @MavenGoal("verify")
+    @SystemProperty(value = "formats", content = "html,sarif")
+    void selected_report_formats(final MavenExecutionResult result) throws IOException {
+        assertThat(result).isSuccessful();
+        final var output = result.getMavenProjectResult().getTargetProjectDirectory().resolve("target");
+        Assertions.assertThat(output.resolve("facepalm-report.html")).exists();
+        Assertions.assertThat(output.resolve("facepalm-report.sarif")).exists();
+        Assertions.assertThat(output.resolve("facepalm-findings.json")).doesNotExist();
+    }
+
+    @MavenTest
+    @MavenProjectSources(sources = "dev/nichar/facepalm/FacepalmMojoIT/reactor_project")
+    @MavenGoal("verify")
+    @SystemProperty(value = "skipReactorModules", content = "true")
+    @SystemProperty(value = "formats", content = "json,html,sarif")
+    void reactor_modules_generate_selected_reports(final MavenExecutionResult result) throws IOException {
+        assertReactorFindings(result);
+        final var root = result.getMavenProjectResult().getTargetProjectDirectory();
+        for (final var module : List.of(".", "first", "second")) {
+            final var output = root.resolve(module).resolve("target");
+            Assertions.assertThat(output.resolve("facepalm-report.html")).exists();
+            Assertions.assertThat(output.resolve("facepalm-report.sarif")).exists();
+            final var sarif = new ObjectMapper().readTree(output.resolve("facepalm-report.sarif").toFile());
+            final var expectedPath = module.equals(".") ? "skipped/credentials.properties"
+                : module + "/credentials.properties";
+            Assertions.assertThat(sarif.path("runs").get(0).path("results").get(0).path("locations").get(0)
+                .path("physicalLocation").path("artifactLocation").path("uri").asText()).isEqualTo(expectedPath);
+        }
+        Assertions.assertThat(root.resolve("skipped/target/facepalm-report.html")).doesNotExist();
+        Assertions.assertThat(root.resolve("skipped/target/facepalm-report.sarif")).doesNotExist();
+    }
+
+    @MavenTest
     @MavenProjectSources(sources = "dev/nichar/facepalm/FacepalmMojoIT/reactor_lifecycle_project")
     @MavenGoal("validate")
     @SystemProperty(value = "skipReactorModules", content = "true")

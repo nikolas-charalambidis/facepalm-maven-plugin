@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nichar.facepalm.config.PatternConfig;
 import dev.nichar.facepalm.pattern.SecretPatternRegistry;
+import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -32,9 +33,15 @@ import org.junit.jupiter.api.Test;
  */
 class FacepalmMojoTest {
 
-    /**
-     * Issue #72: the build error said "Unknown exception" and hid the cause.
-     */
+    @Test
+    void invalid_formats_fail_before_scanning() throws Exception {
+        final var mojo = new FacepalmMojo();
+        set(mojo, "formats", Set.of("xml"));
+        set(mojo, "baseDir", new File("."));
+        final var failure = assertThrows(MojoExecutionException.class, mojo::execute);
+        assertTrue(failure.getMessage().contains("Unsupported report format"));
+    }
+
     @Test
     void execution_failure_states_the_cause() {
         final var cause = new IOException("Permission denied: target/facepalm-findings.json");
