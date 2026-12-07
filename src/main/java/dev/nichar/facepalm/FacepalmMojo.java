@@ -20,9 +20,12 @@ import dev.nichar.facepalm.engine.ScoringStrategy;
 import dev.nichar.facepalm.module.FacepalmConfigModule;
 import dev.nichar.facepalm.module.FacepalmLogModule;
 import dev.nichar.facepalm.module.MavenFacepalmLog;
+import dev.nichar.facepalm.report.ReportFormats;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Set;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.AbstractMojo;
@@ -205,6 +208,10 @@ public class FacepalmMojo extends AbstractMojo {
     @Parameter(property = "facepalm.skip", defaultValue = "false")
     private boolean skip;
 
+    /** Finding report formats to generate. */
+    @Parameter(property = "formats", defaultValue = "json")
+    private Set<String> formats;
+
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
         if (skip) {
@@ -222,6 +229,11 @@ public class FacepalmMojo extends AbstractMojo {
         final var scoring = new ScoringConfig(scoringStrategy, errorThreshold, warningThreshold, showScoring,
             showDetails, failOnError, failOnWarnings);
         final var effectiveConfig = new FacepalmConfig(engine, scoring, evaluators, postProcessing, patterns);
+        try {
+            effectiveConfig.setFormats(ReportFormats.normalize(formats));
+        } catch (IllegalArgumentException e) {
+            throw executionFailure(e);
+        }
 
         // Discover components using Sisu indexing.
         final var space = new URLClassSpace(getClass().getClassLoader());
@@ -252,13 +264,31 @@ public class FacepalmMojo extends AbstractMojo {
         final var rootPath = rootFile.toPath().toAbsolutePath().normalize();
 
         try {
-            runner.run(rootPath, outputDirectory.toPath(), pluginDescriptor.getVersion());
+            final var topLevel = session == null ? null : session.getTopLevelProject();
+            final var fallbackRoot = topLevel == null || topLevel.getBasedir() == null
+                ? rootPath
+                : topLevel.getBasedir().toPath().toAbsolutePath().normalize();
+            runner.run(rootPath, outputDirectory.toPath(), pluginDescriptor.getVersion(), null,
+                sarifRoot(rootPath, fallbackRoot));
         } catch (ScanFailedException e) {
             // The configured scan policy failed the build.
             throw new MojoFailureException(e.getMessage(), e);
         } catch (Exception e) {
             throw executionFailure(e);
         }
+    }
+
+    /** Finds the nearest Git root, including worktrees, or retains the Maven base outside Git. */
+    @Nonnull
+    static Path sarifRoot(@Nonnull final Path scanRoot, @Nonnull final Path fallbackRoot) {
+        for (var directory = scanRoot.toAbsolutePath().normalize(); directory != null; directory = directory
+            .getParent()) {
+            final var marker = directory.resolve(".git");
+            if (Files.isDirectory(marker) || Files.isRegularFile(marker)) {
+                return directory;
+            }
+        }
+        return fallbackRoot.toAbsolutePath().normalize();
     }
 
     /** Validates the effective registry before any files are scanned. */

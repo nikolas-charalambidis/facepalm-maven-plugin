@@ -77,6 +77,9 @@ public class ScanReport {
          */
         private double aggregateScore;
 
+        /** Highest effective severity among active occurrences, or SUPPRESSED. */
+        private Severity severity;
+
         /**
          * Masked secret value; the raw value is never part of the report model.
          */
@@ -136,9 +139,14 @@ public class ScanReport {
     public static class Occurrence {
 
         /**
-         * File path relative to the project root.
+         * File path relative to the project root, or absolute when outside that root.
          */
         private String relativePath;
+
+        /** Effective severity and detecting rule of this occurrence. */
+        private Severity severity;
+
+        private String ruleId;
 
         /**
          * Full absolute system path for local developer triage.
@@ -193,6 +201,10 @@ public class ScanReport {
         private int filesScanned;
 
         private int criticalCount;
+
+        private int errorThreshold;
+
+        private int warningThreshold;
 
         private int warningCount;
     }
