@@ -5,6 +5,8 @@
 
 package dev.nichar.facepalm.engine.extractor;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.code_intelligence.jazzer.api.FuzzedDataProvider;
 import com.code_intelligence.jazzer.junit.FuzzTest;
 import dev.nichar.facepalm.FacepalmConfig;
@@ -16,7 +18,8 @@ import java.util.Arrays;
 /**
  * Fuzzes {@link RegexSecretExtractor#extract} with every default pattern over random file content (#178). It must
  * never throw, and every finding must have a non-empty value taken from the content and a line number inside the
- * file. Catastrophic backtracking shows up as a timeout: ClusterFuzzLite stops an input after the {@code timeout} in
+ * file. Every input is also extracted without the keyword filter and must give the same findings.
+ * Catastrophic backtracking shows up as a timeout: ClusterFuzzLite stops an input after the {@code timeout} in
  * {@code .clusterfuzzlite/build.sh}.
  * <p>
  * {@code mvn test} runs it once, in regression mode. {@code JAZZER_FUZZ=1 mvn test -Dtest=RegexSecretExtractorFuzzTest}
@@ -47,7 +50,11 @@ class RegexSecretExtractorFuzzTest {
         final var content = data.consumeRemainingAsString();
         // Split as ScannerEngine does.
         final var lines = Arrays.asList(content.split("\\R"));
-        for (final var finding : EXTRACTOR.extract(new FileContext(PATH, content, lines))) {
+        final var context = new FileContext(PATH, content, lines);
+        final var filtered = EXTRACTOR.extract(context);
+        assertThat(filtered).usingRecursiveComparison()
+            .isEqualTo(EXTRACTOR.extract(context, false));
+        for (final var finding : filtered) {
             final var value = finding.getSecretValue();
             if (value.isEmpty() || !content.contains(value)) {
                 throw new IllegalStateException("Value not taken from the content: " + finding.getPatternName());

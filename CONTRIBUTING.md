@@ -116,7 +116,7 @@ On every pull request, the `CI / Verify & Build Site` job summary shows the over
 [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer) fuzz tests feed random input to the code that reads arbitrary file content: `TextDecoderFuzzTest` (random bytes) and `RegexSecretExtractorFuzzTest` (every default pattern over random text). They find crashes and catastrophic backtracking that unit tests miss.
 
 - **Every build:** `mvn test` runs each `@FuzzTest` once, in regression mode, with the inputs under `src/test/resources/<package>/<Class>Inputs/` (a crash found while fuzzing is saved there, so it stays a regression test).
-- **Locally:** `JAZZER_FUZZ=1 mvn test -Dtest=<Class>` fuzzes one target for a minute. The corpus goes to `.cifuzz-corpus/`, which is ignored by Git.
+- **Locally:** `JAZZER_FUZZ=1 mvn test -Dtest=<Class>` fuzzes one target for a minute. The corpus goes to `.cifuzz-corpus/`, which is ignored by Git. Replay the generated inputs without further mutation with `JAZZER_COVERAGE=1 mvn test -Dtest=<Class>` (leave `JAZZER_FUZZ` unset). The regex extractor also has synthetic seed inputs under `src/test/resources/dev/nichar/facepalm/engine/extractor/RegexSecretExtractorFuzzTestInputs/`; both modes compare filtered and exhaustive extraction.
 - **CI:** [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/) fuzzes the targets for 2 minutes in total on pull requests that change code (`cflite_pr.yaml`) and for 30 minutes weekly (`cflite_batch.yaml`). An input that takes longer than 10 seconds counts as a timeout. Neither workflow is a required check.
 - **New target:** name the class `*FuzzTest` and give it a `public static void fuzzerTestOneInput(FuzzedDataProvider)` method for ClusterFuzzLite, called from the `@FuzzTest` method (`.clusterfuzzlite/build.sh` picks it up).
 
@@ -230,7 +230,7 @@ Documentation is checked by the `Docs` workflow (`.github/workflows/docs.yaml`) 
 
 A new pattern usually means:
 
-1. A `SecretPattern` registered in `SecretPatternRegistry`.
+1. A `SecretPattern` registered in `SecretPatternRegistry`, with its keywords in `KEYWORDS`: lower-case literals that every match contains.
 2. A **unit test** in `src/test/java/dev/nichar/facepalm/pattern/SecretPatternRegistryTest.java` covering positive and negative cases, and a positive and a negative sample in `SecretPatternSamplesTest`. The samples also feed `SecretPatternBacktrackingTest`, which fails when the pattern does not match in linear time (see [Linear-time matching](docs/patterns.md#linear-time-matching)).
 3. An **integration test fixture** in `src/test/resources-its/.../dirty_project/` (or a new fixture) demonstrating a real-file detection.
 4. A short note in `docs/patterns.md`.
