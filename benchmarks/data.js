@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797301782261,
+  "lastUpdate": 1797301784784,
   "repoUrl": "https://github.com/nikolas-charalambidis/facepalm-maven-plugin",
   "entries": {
     "JMH": [
@@ -219,6 +219,60 @@ window.BENCHMARK_DATA = {
           {
             "name": "Full scan: peak RSS",
             "value": 393.5,
+            "unit": "MB"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Ashfaq Riyaldeen",
+            "username": "Ashfaq-Riyaldeen",
+            "email": "136952339+Ashfaq-Riyaldeen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "800a5832c86ebe020170a96053c1ff0e60b92dc6",
+          "message": "perf: prefilter secret patterns with line keywords (#462)\n\n* perf: prefilter secret patterns with line keywords\n\nCache a shared ASCII keyword automaton with resolved detection patterns and run only candidate built-in regexes on each raw line. Preserve custom patterns, multiline scanning, and finding order.\n\nAdd sample keyword checks, automaton tests, fixture differential tests, and a fuzz equivalence oracle. Clean verification, site generation, and quality checks passed on Java 17; full and staged corpus findings remain identical.\n\nThe measured Windows scan-only improvement is 2.31x. The required threefold performance acceptance and populated fuzz-corpus verification remain pending.\n\n* perf: reduce keyword prefilter and matcher overhead\n\nFlatten automaton transitions, skip keyword-free lines safely, and create\nmatchers lazily while preserving per-file matcher reuse.\n\nCover XML keyword samples and replay a populated differential fuzz corpus.\nPreserve raw seed bytes, wire test resources without filtering, and\ndocument the corpus replay command.\n\nJava 17 clean verification, site generation, quality gates and JMH passed.\nThe suite reported 840 unit/regression cases with six skips and all 28\nintegration tests passed. Full and staged findings remain identical.\nLinux scan-only medians improved from 29.258 s to 9.260 s (3.16x).\n\n* test: use imports in keyword prefilter tests\n\nReplace inline fully qualified names in the four reviewed test classes with imports, following the existing file conventions.\n\nVerified with Java 17: 305 targeted cases and mvn clean verify passed, including 840 unit/regression cases with six skips and all 28 integration tests.\n\n* chore: address keyword prefilter review feedback\n\nDocument built-in keyword registration and the fuzz equivalence check. Use one custom pattern in the differential test, retaining separate overflow coverage, and align comment and paragraph wrapping with the review.\n\nJava 17 clean verification and site generation passed, including 305 targeted cases, 840 unit/regression cases with six skips and all 28 integration tests.",
+          "timestamp": "2026-12-09T09:47:56Z",
+          "url": "https://github.com/nikolas-charalambidis/facepalm-maven-plugin/commit/800a5832c86ebe020170a96053c1ff0e60b92dc6"
+        },
+        "date": 1797301784566,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Hook, 50 staged files: wall time",
+            "value": 0.815,
+            "range": "± 0.035",
+            "unit": "s"
+          },
+          {
+            "name": "Hook, 50 staged files: scan only",
+            "value": 0.221,
+            "unit": "s"
+          },
+          {
+            "name": "Hook, 50 staged files: peak RSS",
+            "value": 170.3,
+            "unit": "MB"
+          },
+          {
+            "name": "Full scan: wall time",
+            "value": 2.282,
+            "range": "± 0.077",
+            "unit": "s"
+          },
+          {
+            "name": "Full scan: scan only",
+            "value": 1.71,
+            "unit": "s"
+          },
+          {
+            "name": "Full scan: peak RSS",
+            "value": 483.9,
             "unit": "MB"
           }
         ]
