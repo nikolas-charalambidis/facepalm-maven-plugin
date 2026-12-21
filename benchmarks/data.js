@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797868818556,
+  "lastUpdate": 1797868822298,
   "repoUrl": "https://github.com/nikolas-charalambidis/facepalm-maven-plugin",
   "entries": {
     "JMH": [
@@ -355,6 +355,60 @@ window.BENCHMARK_DATA = {
           {
             "name": "Full scan: peak RSS",
             "value": 483.9,
+            "unit": "MB"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "facepalm-bot[bot]",
+            "username": "facepalm-bot[bot]",
+            "email": "355553529+facepalm-bot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "5fe4c6bc06f89c06ebbbf86f4cc0d54a05b3eb2e",
+          "message": "ci: bump crate-ci/typos from 1.52.2 to 1.53.0 in the actions group (#468) (#469)\n\nBumps the actions group with 1 update: [crate-ci/typos](https://github.com/crate-ci/typos).\n\nUpdates `crate-ci/typos` from 1.52.2 to 1.53.0\n- [Release notes](https://github.com/crate-ci/typos/releases)\n- [Changelog](https://github.com/crate-ci/typos/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/crate-ci/typos/compare/276087d9a4f06398b3e04825487805e2d7375888...530a344fe896d73d3051f14d9985d10463c95fba)\n\n---\nupdated-dependencies:\n- dependency-name: crate-ci/typos\n  dependency-version: 1.53.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: actions\n...\n\n\n\n(cherry picked from commit 83e0d1a915a3e5fa209f7b68fbf9c3a1bdb6660e)\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-18T23:19:03Z",
+          "url": "https://github.com/nikolas-charalambidis/facepalm-maven-plugin/commit/5fe4c6bc06f89c06ebbbf86f4cc0d54a05b3eb2e"
+        },
+        "date": 1797868821734,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Hook, 50 staged files: wall time",
+            "value": 1.289,
+            "range": "± 0.054",
+            "unit": "s"
+          },
+          {
+            "name": "Hook, 50 staged files: scan only",
+            "value": 0.347,
+            "unit": "s"
+          },
+          {
+            "name": "Hook, 50 staged files: peak RSS",
+            "value": 168.2,
+            "unit": "MB"
+          },
+          {
+            "name": "Full scan: wall time",
+            "value": 3.514,
+            "range": "± 0.192",
+            "unit": "s"
+          },
+          {
+            "name": "Full scan: scan only",
+            "value": 2.392,
+            "unit": "s"
+          },
+          {
+            "name": "Full scan: peak RSS",
+            "value": 446.8,
             "unit": "MB"
           }
         ]
