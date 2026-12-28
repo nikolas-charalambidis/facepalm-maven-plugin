@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797868822298,
+  "lastUpdate": 1798477741970,
   "repoUrl": "https://github.com/nikolas-charalambidis/facepalm-maven-plugin",
   "entries": {
     "JMH": [
@@ -244,6 +244,88 @@ window.BENCHMARK_DATA = {
           {
             "name": "dev.nichar.facepalm.bench.ScannerEngineBenchmark.scan",
             "value": 71.6872091152381,
+            "unit": "ms/op",
+            "extra": "iterations: 5\nforks: 1\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "facepalm-bot[bot]",
+            "username": "facepalm-bot[bot]",
+            "email": "355553529+facepalm-bot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "5fe4c6bc06f89c06ebbbf86f4cc0d54a05b3eb2e",
+          "message": "ci: bump crate-ci/typos from 1.52.2 to 1.53.0 in the actions group (#468) (#469)\n\nBumps the actions group with 1 update: [crate-ci/typos](https://github.com/crate-ci/typos).\n\nUpdates `crate-ci/typos` from 1.52.2 to 1.53.0\n- [Release notes](https://github.com/crate-ci/typos/releases)\n- [Changelog](https://github.com/crate-ci/typos/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/crate-ci/typos/compare/276087d9a4f06398b3e04825487805e2d7375888...530a344fe896d73d3051f14d9985d10463c95fba)\n\n---\nupdated-dependencies:\n- dependency-name: crate-ci/typos\n  dependency-version: 1.53.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: actions\n...\n\n\n\n(cherry picked from commit 83e0d1a915a3e5fa209f7b68fbf9c3a1bdb6660e)\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-18T23:19:03Z",
+          "url": "https://github.com/nikolas-charalambidis/facepalm-maven-plugin/commit/5fe4c6bc06f89c06ebbbf86f4cc0d54a05b3eb2e"
+        },
+        "date": 1798477741422,
+        "tool": "jmh",
+        "benches": [
+          {
+            "name": "dev.nichar.facepalm.bench.EvaluatorBenchmark.evaluate ( {\"evaluator\":\"EntropyEvaluator\"} )",
+            "value": 11.448121394791992,
+            "unit": "us/op",
+            "extra": "iterations: 5\nforks: 1\nthreads: 1"
+          },
+          {
+            "name": "dev.nichar.facepalm.bench.EvaluatorBenchmark.evaluate ( {\"evaluator\":\"FileExtensionEvaluator\"} )",
+            "value": 6.0077489600325285,
+            "unit": "us/op",
+            "extra": "iterations: 5\nforks: 1\nthreads: 1"
+          },
+          {
+            "name": "dev.nichar.facepalm.bench.EvaluatorBenchmark.evaluate ( {\"evaluator\":\"LocationEvaluator\"} )",
+            "value": 30.573247073667574,
+            "unit": "us/op",
+            "extra": "iterations: 5\nforks: 1\nthreads: 1"
+          },
+          {
+            "name": "dev.nichar.facepalm.bench.EvaluatorBenchmark.evaluate ( {\"evaluator\":\"PlaceholderSuppressorEvaluator\"} )",
+            "value": 12.020137722044456,
+            "unit": "us/op",
+            "extra": "iterations: 5\nforks: 1\nthreads: 1"
+          },
+          {
+            "name": "dev.nichar.facepalm.bench.EvaluatorBenchmark.evaluate ( {\"evaluator\":\"PublicExposureEvaluator\"} )",
+            "value": 0.46447464510985004,
+            "unit": "us/op",
+            "extra": "iterations: 5\nforks: 1\nthreads: 1"
+          },
+          {
+            "name": "dev.nichar.facepalm.bench.EvaluatorBenchmark.evaluate ( {\"evaluator\":\"SurroundingContextEvaluator\"} )",
+            "value": 26.745713002229138,
+            "unit": "us/op",
+            "extra": "iterations: 5\nforks: 1\nthreads: 1"
+          },
+          {
+            "name": "dev.nichar.facepalm.bench.ExtractorBenchmark.extract",
+            "value": 413.61335780314823,
+            "unit": "us/op",
+            "extra": "iterations: 5\nforks: 1\nthreads: 1"
+          },
+          {
+            "name": "dev.nichar.facepalm.bench.ExtractorBenchmark.extractSparse",
+            "value": 96.27025390635094,
+            "unit": "us/op",
+            "extra": "iterations: 5\nforks: 1\nthreads: 1"
+          },
+          {
+            "name": "dev.nichar.facepalm.bench.PatternBenchmark.allPatternsOnAllLines",
+            "value": 1046.2720265353942,
+            "unit": "us/op",
+            "extra": "iterations: 5\nforks: 1\nthreads: 1"
+          },
+          {
+            "name": "dev.nichar.facepalm.bench.ScannerEngineBenchmark.scan",
+            "value": 72.59878272761905,
             "unit": "ms/op",
             "extra": "iterations: 5\nforks: 1\nthreads: 1"
           }
