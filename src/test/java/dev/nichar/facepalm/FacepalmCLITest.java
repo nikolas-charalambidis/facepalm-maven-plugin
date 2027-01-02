@@ -40,7 +40,7 @@ class FacepalmCLITest {
 
     @Test
     void fails_the_scan_of_a_dirty_directory(@TempDir final Path output) {
-        final var failure = assertThrows(ScanFailedException.class, () -> FacepalmCLI.main(new String[] {
+        final var failure = assertThrows(IllegalStateException.class, () -> FacepalmCLI.main(new String[] {
             "--output", output.toString(), FIXTURES.resolve("private_key_project").toString() }));
 
         assertTrue(failure.getMessage().startsWith("Facepalm scan failed: "), failure.getMessage());

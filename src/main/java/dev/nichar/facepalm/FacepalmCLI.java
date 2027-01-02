@@ -13,7 +13,7 @@ import dev.nichar.facepalm.config.PostProcessorConfig;
 import dev.nichar.facepalm.config.ScoringConfig;
 import dev.nichar.facepalm.engine.FacepalmLog;
 import dev.nichar.facepalm.engine.FacepalmRunner;
-import dev.nichar.facepalm.engine.ScanFailedException;
+
 import dev.nichar.facepalm.module.FacepalmConfigModule;
 import dev.nichar.facepalm.module.FacepalmLogModule;
 import java.io.IOException;
@@ -55,10 +55,13 @@ public class FacepalmCLI {
      *
      * @param args Command-line arguments: {@code [--debug] [--output <dir>] [<directory>]}. The directory defaults to
      * the current one, the output to {@code <directory>/target}.
-     * @throws ScanFailedException if findings fail the scan under the {@code failOnError} / {@code failOnWarnings}
-     * rules
+     * @throws org.apache.maven.plugin.MojoFailureException declared for source compatibility with 1.1.1; never thrown
+     * at run time
+     * @throws org.apache.maven.plugin.MojoExecutionException declared for source compatibility with 1.1.1; never thrown
+     * at run time
      */
-    public static void main(final String[] args) throws ScanFailedException {
+    public static void main(final String[] args) throws org.apache.maven.plugin.MojoFailureException,
+        org.apache.maven.plugin.MojoExecutionException {
         final var options = parse(args);
 
         // Assemble baseline configuration with default settings.
@@ -102,8 +105,6 @@ public class FacepalmCLI {
 
         try {
             runner.run(options.root(), options.output(), version);
-        } catch (ScanFailedException e) {
-            throw e;
         } catch (Exception e) {
             throw executionFailure(e);
         }
